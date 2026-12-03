@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Item {
@@ -30,7 +31,7 @@ Item {
   property var outdated: []
   property var busy: ({})                // slug -> verb in progress
   property var filtered: []
-  property string sort: "default"       // default | az | za | random | stars
+  property string sort: "random"        // default | az | za | random | stars
   property var sortKeys: ({})           // slug -> float for stable random order
   property var starCounts: ({})         // slug -> GitHub star count
   property bool starsLoading: false
@@ -54,15 +55,15 @@ Item {
   readonly property var barOptions: ["hidden", "left", "center", "right"]
 
   // ── look ───────────────────────────────────────────────────
-  property color background: Color.menu.background
-  property color foreground: Color.menu.text
-  property color border: Color.menu.border
+  property color background: Commons.Color.menu.background
+  property color foreground: Commons.Color.menu.text
+  property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
-  property color scrim: Color.menu.scrim
-  property color selectedBackground: Color.menu.selectedBackground
-  property color selectedText: Color.menu.selectedText
-  property color accent: Color.accent
-  property color urgent: Color.urgent
+  property color scrim: Commons.Color.menu.scrim
+  property color selectedBackground: Commons.Color.menu.selectedBackground
+  property color selectedText: Commons.Color.menu.selectedText
+  property color accent: Commons.Color.accent
+  property color urgent: Commons.Color.urgent
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
   property int contentMargin: Style.spacing.panelPadding
@@ -372,7 +373,7 @@ Item {
     var on = !settings.menu
     patchSettings({ menu: on })
     change(["menu", on ? "on" : "off"],
-      on ? "Added to the Omarchy menu under Style › Extra Themes" : "Removed from the Omarchy menu")
+      on ? "Added to the Omarchy menu under Appearance › Browse Themes" : "Removed from the Omarchy menu")
   }
 
   function toggleNotify() {
@@ -824,7 +825,7 @@ Item {
               Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: "Adds “Extra Themes” under Style in the Omarchy menu (written to extensions/omarchy-menu.jsonc)."
+                text: "Adds “Browse Themes” under Appearance in the Omarchy menu (written to extensions/omarchy-menu.jsonc)."
                 color: root.foreground; opacity: 0.65; font.family: root.fontFamily; font.pixelSize: Style.font.bodySmall
               }
               ActionButton {

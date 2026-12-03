@@ -26,6 +26,13 @@ Item {
     command: [root.backend, "check-updates"]
   }
 
+  // Once per shell start: an Omarchy menu entry written by an older version is
+  // rewritten to the current one (no-op unless the entry is enabled and stale).
+  Process {
+    command: [root.backend, "menu-sync"]
+    running: true
+  }
+
   Timer { interval: root.firstCheckMs; running: true; onTriggered: root.check() }
   Timer { interval: root.intervalMs; running: true; repeat: true; onTriggered: root.check() }
 }

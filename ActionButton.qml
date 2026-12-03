@@ -1,5 +1,6 @@
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 
 // Labelled chip: "⏎ Install". The key hint is part of the label so the
 // shortcut is discoverable right where the action is.
@@ -16,7 +17,7 @@ Rectangle {
   width: text.implicitWidth + Style.space(16)
   height: Style.space(24)
   radius: Style.cornerRadius
-  color: mouse.containsMouse ? (fill === "transparent" ? Color.menu.selectedBackground : Qt.lighter(fill, 1.15)) : fill
+  color: mouse.containsMouse ? (fill === "transparent" ? Commons.Color.menu.selectedBackground : Qt.lighter(fill, 1.15)) : fill
   border.width: flat ? 0 : 1
   border.color: outline
   opacity: mouse.containsMouse ? 1 : 0.85

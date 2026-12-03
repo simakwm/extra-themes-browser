@@ -1,14 +1,17 @@
 import QtQuick
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 BarWidget {
   id: root
   moduleName: "io.github.simakwm.extra-themes"
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  // The bar's thickness on its cross axis; the icon slot along the bar.
+  // On a left/right bar the slot stacks vertically, so the axes swap.
+  implicitWidth: root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
   BarIconButton {
     id: button
@@ -35,10 +38,10 @@ BarWidget {
           readonly property real gap: Math.max(1, Math.round(width / 8))
           readonly property real tile: (width - gap) / 2
           readonly property var tiles: [
-            { x: 0, y: 0, c: Color.foreground },
-            { x: 1, y: 0, c: Color.accent },
-            { x: 0, y: 1, c: Color.urgent },
-            { x: 1, y: 1, c: Color.muted }
+            { x: 0, y: 0, c: Commons.Color.foreground },
+            { x: 1, y: 0, c: Commons.Color.accent },
+            { x: 0, y: 1, c: Commons.Color.urgent },
+            { x: 1, y: 1, c: Commons.Color.muted }
           ]
           Repeater {
             model: swatch.tiles

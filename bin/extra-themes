@@ -13,6 +13,8 @@
   bar <hidden|left|center|right>   put the bar icon in a section (or remove it)
   bar-move <-1|1>       nudge the bar icon within its section
   menu <on|off>         add/remove the Omarchy menu entry
+  menu-sync             (run by the plugin's service at start) rewrite an enabled entry
+                        left by an older version
   shortcut-set <combo>  register a Hyprland shortcut, e.g. "SUPER + CTRL + T"
   shortcut-clear        remove the shortcut
   notify <on|off>       notify when installed themes have new updates
@@ -45,10 +47,7 @@ MENU_FILE = f"{HOME}/.config/omarchy/extensions/omarchy-menu.jsonc"
 BINDINGS = f"{HOME}/.config/hypr/bindings.lua"
 BIND_DESC = "Omarchy Extra Themes"
 BIND_CMD = f"omarchy-shell shell toggle {PLUGIN_ID}"
-MENU_ENTRY = (
-    '"style.extra-themes": {"icon":"\U000F03D8","label":"Extra Themes","aliases":["extra-themes"],'
-    f'"action":"omarchy-shell shell summon {PLUGIN_ID}"}},'
-)
+OMARCHY_MENU = f"{os.environ.get('OMARCHY_PATH', '/usr/share/omarchy')}/default/omarchy/omarchy-menu.jsonc"
 SOURCE = "https://omarchy.org"
 TTL = 24 * 3600
 ENTRY = re.compile(
@@ -446,8 +445,23 @@ def jsonc_valid(text):
         return False
 
 
+def menu_entry():
+    """The menu row. Omarchy renamed the Style menu to Appearance; a row under a
+    menu that no longer exists can only be found by search, so follow the host."""
+    parent = "appearance" if '"appearance":' in read_text(OMARCHY_MENU) else "style"
+    return (f'"{parent}.extra-themes": {{"icon":"\U000F03D8","label":"Browse Themes",'
+            f'"aliases":["extra-themes","extra themes"],"action":"omarchy-shell shell summon {PLUGIN_ID}"}},')
+
+
 def menu_state():
     return "// [extra-themes-browser-menu]" in read_text(MENU_FILE)
+
+
+def menu_sync():
+    """Rewrite an enabled entry written by an older version (e.g. its old label)."""
+    if menu_state() and menu_entry() not in read_text(MENU_FILE):
+        return menu_set(True)
+    return {"ok": True}
 
 
 def menu_set(on):
@@ -473,7 +487,7 @@ def menu_set(on):
             if code not in ("{",) and not code.endswith(","):
                 lines[i] = lines[i].rstrip() + ","
             break
-        block = ("  // [extra-themes-browser-menu]\n  " + MENU_ENTRY + "\n  // [/extra-themes-browser-menu]\n")
+        block = ("  // [extra-themes-browser-menu]\n  " + menu_entry() + "\n  // [/extra-themes-browser-menu]\n")
         head = "\n".join(lines)
         head = head if head.endswith("\n") else head + "\n"
         text = head + block + tail
@@ -724,7 +738,7 @@ def settings():
             "suggested": suggest_shortcut(), "notify": notify_enabled()}
 
 
-WRITES_CONFIG = {"bar", "bar-move", "menu", "shortcut-set", "shortcut-clear", "notify", "cleanup"}
+WRITES_CONFIG = {"bar", "bar-move", "menu", "menu-sync", "shortcut-set", "shortcut-clear", "notify", "cleanup"}
 
 
 class config_lock:
@@ -791,6 +805,8 @@ def dispatch(argv):
         res = bar_move(args[0] if args else "0")
     elif cmd == "menu":
         res = menu_set((args[0] if args else "") == "on")
+    elif cmd == "menu-sync":
+        res = menu_sync()
     elif cmd == "shortcut-set":
         res = shortcut_set(args[0] if args else "")
     elif cmd == "notify":

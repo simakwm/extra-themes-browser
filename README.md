@@ -79,7 +79,7 @@ pick Left, Center or Right.
   also closing the popup.
 - **Top bar icon**: a swatch of the active theme's colors, placed where you
   choose and moved with the keyboard or the mouse.
-- **Omarchy menu entry** under *Style*.
+- **Omarchy menu entry** under *Appearance*.
 - **Keyboard shortcut** that opens and closes the popup.
 - **Remove integrations**, to undo all of the above before uninstalling.
 
@@ -147,7 +147,7 @@ or anywhere else to go back.
 - **Top bar icon**: hidden, left, center or right, and its position inside the
   section. Clicking the icon opens the popup. The icon is drawn from the active
   theme's colors, so it changes with the theme.
-- **Omarchy menu entry**: adds *Extra Themes* under *Style* in the Omarchy menu.
+- **Omarchy menu entry**: adds *Browse Themes* under *Appearance* in the Omarchy menu.
 - **Keyboard shortcut**: type a combination such as `SUPER + CTRL + T`.
   Combinations already used by another binding are refused, and the one in use
   is named. The popup suggests a free combination, requires at least one of

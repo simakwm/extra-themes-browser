@@ -184,6 +184,31 @@ class MenuEntry(Sandbox):
         self.assertNotIn("extra-themes-browser-menu", self.read(self.menu))
         self.assertIn("// keep", self.read(self.menu))
 
+    def test_sync_rewrites_an_entry_from_an_older_version(self):
+        stale = ('{\n  "a.b": {"label":"x","action":"true"},\n  // [extra-themes-browser-menu]\n'
+                 '  "style.extra-themes": {"label":"Extra Themes","action":"true"},\n'
+                 '  // [/extra-themes-browser-menu]\n}\n')
+        self.write(self.menu, stale)
+        self.write(f"{self.omarchy}/default/omarchy/omarchy-menu.jsonc", '{\n  "appearance": {"label":"Appearance"}\n}\n')
+        self.assertTrue(self.run_cli("menu-sync")["ok"])
+        text = self.read(self.menu)
+        self.assertIn('"appearance.extra-themes"', text)   # Style was renamed Appearance
+        self.assertNotIn('"style.extra-themes"', text)
+        self.assertIn('"label":"Browse Themes"', text)
+        self.assertEqual(text.count("[extra-themes-browser-menu]"), 1)
+        self.assertIn('"a.b"', text)
+        self.assertTrue(self.run_cli("menu-sync")["ok"])
+        self.assertEqual(self.read(self.menu), text)   # current entry: left alone
+
+    def test_entry_stays_under_style_where_omarchy_still_has_it(self):
+        self.write(f"{self.omarchy}/default/omarchy/omarchy-menu.jsonc", '{\n  "style": {"label":"Style"}\n}\n')
+        self.assertTrue(self.run_cli("menu", "on")["ok"])
+        self.assertIn('"style.extra-themes"', self.read(self.menu))
+
+    def test_sync_does_not_create_the_entry(self):
+        self.assertTrue(self.run_cli("menu-sync")["ok"])
+        self.assertFalse(os.path.exists(self.menu))
+
 
 class Shortcut(Sandbox):
     def test_set_and_clear(self):
